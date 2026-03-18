@@ -2,6 +2,9 @@
 CLEANIFY - Full Backend (PostgreSQL version)
 """
 
+from dotenv import load_dotenv
+load_dotenv()  # loads .env file for local dev, ignored on Render
+
 from flask import Flask, request, jsonify, send_from_directory
 from flask_cors import CORS
 import os
