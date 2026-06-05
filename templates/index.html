@@ -106,7 +106,7 @@
         </div>
     </div>
     <script>
-        const API = 'https://cleanify-6yh1.onrender.com';
+        const API = 'http://localhost:5000';
         const token = localStorage.getItem('cleanify_token');
         const role = localStorage.getItem('cleanify_role');
         if (token) { window.location.href = role === 'admin' ? './admin.html' : './user.html'; }

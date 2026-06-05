@@ -323,7 +323,8 @@ def require_admin(f):
 
 @app.route('/')
 def serve_index():
-    return send_from_directory('templates', 'index.html')
+    return send_from_directory('templates', 'landing.html')
+# above directory changed from index.html to landing.html
 
 @app.route('/<path:filename>')
 def serve_static(filename):
@@ -757,6 +758,9 @@ def chat():
         return jsonify({'error': 'Chatbot not configured on server'}), 500
 
     try:
+        print('🔔 /api/chat called, message:', user_message)
+        print('🔔 history length:', len(history))
+
         system_prompt = """You are Swachh Assistant, the friendly AI chatbot for CLEANIFY — a waste management and cleanliness platform for India's Swachh Bharat mission.
 
 You help citizens with:
@@ -790,11 +794,22 @@ Never make up specific local data — suggest the user check their municipality 
         }).encode('utf-8')
 
         import urllib.request
-        url = f'https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key={api_key}'
+        from urllib.error import HTTPError, URLError
+
+        # Use a current Gemini model endpoint (update as needed in your Google Cloud project)
+        url = f'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={api_key}'
         req = urllib.request.Request(url, data=payload,
                                      headers={'Content-Type': 'application/json'}, method='POST')
-        with urllib.request.urlopen(req, timeout=20) as response:
-            result = json.loads(response.read().decode('utf-8'))
+        try:
+            with urllib.request.urlopen(req, timeout=20) as response:
+                result = json.loads(response.read().decode('utf-8'))
+        except HTTPError as e:
+            body = e.read().decode('utf-8', errors='ignore')
+            print('❌ Gemini HTTP error', e.code, e.reason, body)
+            return jsonify({'error': f'Gemini error {e.code}: {e.reason}', 'details': body}), 502
+        except URLError as e:
+            print('❌ Gemini connection error', e)
+            return jsonify({'error': f'Gemini connection error: {str(e)}'}), 502
 
         reply = result['candidates'][0]['content']['parts'][0]['text'].strip()
         return jsonify({'reply': reply})
